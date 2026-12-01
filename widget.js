@@ -2,8 +2,8 @@
 // Shows the team total, your own progress, and today's target.
 const DB = "https://pushups-2a3c6-default-rtdb.firebaseio.com";
 const SITE = "https://ginatudi.github.io/pushups/";
-const GOALS = { pushups: 2000, situps: 2000 };
-const EXS = ["pushups", "situps"];
+const GOALS = { pushups: 2000, situps: 2000, jumprope: 10000 };
+const EXS = ["jumprope"];
 
 const BG1 = new Color("#0B1226"), BG2 = new Color("#070A12");
 const BLUE = new Color("#5B8CFF"), PURPLE = new Color("#8B6CFF"), GOOD = new Color("#4ADE9A");
@@ -32,7 +32,7 @@ async function loadData() {
   ]);
   if (!counts && !roster) return null;
   const c = counts || {}, r = roster || {}, l = log || {};
-  const data = { M, counts: { pushups: c.pushups || {}, situps: c.situps || {} }, roster: { pushups: r.pushups || {}, situps: r.situps || {} }, log: [], cheers: [] };
+  const data = { M, counts: { pushups: c.pushups || {}, situps: c.situps || {}, jumprope: c.jumprope || {} }, roster: { pushups: r.pushups || {}, situps: r.situps || {}, jumprope: r.jumprope || {} }, log: [], cheers: [] };
   Object.keys(l).sort().forEach((k) => {
     const e = l[k];
     if (!e || typeof e.t !== "number" || typeof e.name !== "string") return;
