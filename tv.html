@@ -93,7 +93,7 @@ footer{display:flex;justify-content:space-between;align-items:center;gap:3vw;bor
 </header>
 <div class="cols">
 <section class="col hero">
-<div class="label">Team reps · push-ups + sit-ups</div>
+<div class="label" id="tvlabel">Team reps</div>
 <div class="total" id="total">0</div>
 <div class="sub" id="goaltxt"></div>
 <div class="track"><div class="fill" id="fill"></div><div class="pace" id="pace"></div></div>
@@ -122,18 +122,22 @@ footer{display:flex;justify-content:space-between;align-items:center;gap:3vw;bor
 <script>
 var CONFIG = {
 DB_URL: "https://pushups-2a3c6-default-rtdb.firebaseio.com",
-GOALS: { pushups: 2000, situps: 2000 },
+GOALS: { pushups: 2000, situps: 2000, jumprope: 10000 },
 ROWS: 8
 };
 (function(){
 var DB = CONFIG.DB_URL.replace(/\/+$/, "");
-var EXS = ["pushups", "situps"];
-var UNIT = { pushups: "push-ups", situps: "sit-ups" };
+var ALLEX = ["pushups", "situps", "jumprope"];
+var CHK = /[?&]c=nov/.test(location.search) ? "nov" : "dec";
+var CHAL = CHK === "nov" ? { key: "2026-11", exs: ["pushups", "situps"], label: "Challenge \u00b7 November 2026" } : { key: "2026-12", exs: ["jumprope"], label: "Challenge \u00b7 December 2026 \u00b7 Jump rope" };
+var EXS = CHAL.exs.slice();
+var LAB = { pushups: "Push-ups", situps: "Sit-ups", jumprope: "Jump rope" };
+var UNIT = { pushups: "push-ups", situps: "sit-ups", jumprope: "jumps" };
 var $ = function(id){ return document.getElementById(id); };
-var counts = { pushups:{}, situps:{} }, roster = { pushups:{}, situps:{} }, feed = [];
+var counts = { pushups:{}, situps:{}, jumprope:{} }, roster = { pushups:{}, situps:{}, jumprope:{} }, feed = [];
 var seenId = null, firstLoad = true, busy = false, again = false, popTimer = null;
 var JOIN = new URL("./", location.href).href;
-function monthKey(){ var d = new Date(); return d.getFullYear() + "-" + String(d.getMonth()+1).padStart(2,"0"); }
+function monthKey(){ return CHAL.key; }
 function fmt(n){ return Math.round(n).toLocaleString(); }
 function ago(t){
 var s = Math.max(0, Math.round((Date.now() - t) / 1000));
@@ -154,7 +158,7 @@ function isOutP(k){ var m = members(k); return m.length > 0 && m.every(function(
 function pGoal(k){ return members(k).reduce(function(s, e){ return s + CONFIG.GOALS[e]; }, 0); }
 function pRaw(k){ return members(k).reduce(function(s, e){ return s + cnt(e, k); }, 0); }
 function pCounted(k){ return members(k).reduce(function(s, e){ return s + Math.min(cnt(e, k), CONFIG.GOALS[e]); }, 0); }
-function tag(k){ var m = members(k); return m.length > 1 ? "Both" : m[0] === "pushups" ? "Push-ups" : "Sit-ups"; }
+function tag(k){ var m = members(k); return m.length > 1 ? "Both" : LAB[m[0]] || ""; }
 function fetchAll(){
 var mk = monthKey();
 return Promise.all([
@@ -166,7 +170,7 @@ var c = a[0] || {}, r = a[1] || {}, l = a[2] || {};
 var items = Object.keys(l).sort().reverse().map(function(k){ var e = l[k]; if(e) e.id = k; return e; }).filter(function(e){
 return e && typeof e.n === "number" && typeof e.name === "string" && EXS.indexOf(e.ex) > -1 && typeof e.msg !== "string";
 });
-return { counts: { pushups: c.pushups || {}, situps: c.situps || {} }, roster: { pushups: r.pushups || {}, situps: r.situps || {} }, feed: items, cheers: Object.keys(l).sort().map(function(k){ var e = l[k]; if(e) e.id = k; return e; }).filter(function(e){ return e && typeof e.msg === "string" && typeof e.to === "string" && typeof e.name === "string" && typeof e.t === "number"; }).map(function(e){ return { id: e.id, to: e.to, from: e.name, msg: e.msg, t: e.t }; }) };
+return { counts: ALLEX.reduce(function(o, e){ o[e] = c[e] || {}; return o; }, {}), roster: ALLEX.reduce(function(o, e){ o[e] = r[e] || {}; return o; }, {}), feed: items, cheers: Object.keys(l).sort().map(function(k){ var e = l[k]; if(e) e.id = k; return e; }).filter(function(e){ return e && typeof e.msg === "string" && typeof e.to === "string" && typeof e.name === "string" && typeof e.t === "number"; }).map(function(e){ return { id: e.id, to: e.to, from: e.name, msg: e.msg, t: e.t }; }) };
 });
 }
 function confetti(big){
@@ -201,7 +205,7 @@ function bigPop(title, sub){ $("popWho").textContent = title; $("popN").textCont
 function milestoneCheck(){ var t = teamTotals(); if(!t.goal) return; var lvl = mileLevel(t.counted / t.goal * 100); if(lastLevel !== null && lvl > lastLevel){ bigPop("Team " + MILES[lvl - 1][0] + "%", MILES[lvl - 1][1]); confetti(true); } lastLevel = lvl; }
 function renderTeam(C){
 var names = allNames().filter(function(k){ return !isOutP(k); });
-var goal = 0, counted = 0, raw = 0, atGoal = 0, by = { pushups: 0, situps: 0 };
+var goal = 0, counted = 0, raw = 0, atGoal = 0, by = { pushups: 0, situps: 0, jumprope: 0 };
 names.forEach(function(k){
 var g = pGoal(k), c = pCounted(k); goal += g; counted += c; raw += pRaw(k); if(c >= g) atGoal++;
 members(k).forEach(function(e){ by[e] += cnt(e, k); });
@@ -220,7 +224,7 @@ if(counted >= goal){ p.textContent = "Team goal reached. Everyone is at 100%."; 
 else if(diff >= 0){ p.textContent = fmt(diff) + " ahead of pace · team needs " + fmt(need) + " a day"; p.className = "pacetxt ahead"; }
 else { p.textContent = fmt(-diff) + " behind pace · team needs " + fmt(need) + " a day"; p.className = "pacetxt behind"; }
 $("extra").textContent = atGoal + " of " + names.length + " at goal" + (raw - counted ? " · " + fmt(raw - counted) + " extra not counted" : "");
-$("split").textContent = "Push-ups " + fmt(by.pushups) + " · Sit-ups " + fmt(by.situps);
+$("split").textContent = EXS.map(function(e){ return LAB[e] + " " + fmt(by[e]); }).join(" · ");
 var d0 = new Date().toDateString(), tr = 0, tw = {};
 feed.forEach(function(x){ if(new Date(x.t || 0).toDateString() === d0){ tr += x.n; tw[x.name] = 1; } });
 var tp = Object.keys(tw).length, lv = mileLevel(counted / goal * 100), nm = MILES[lv], mt = $("miletxt");
@@ -251,10 +255,10 @@ var more = document.createElement("li"); more.className = "more"; more.textConte
 }
 }
 function render(){
-var d = new Date(), dim = new Date(d.getFullYear(), d.getMonth()+1, 0).getDate(), day = d.getDate();
+var d = new Date(), cp = CHAL.key.split("-"), cy = +cp[0], cm = +cp[1], dim = new Date(cy, cm, 0).getDate(), cur = d.getFullYear() * 12 + d.getMonth(), tg = cy * 12 + cm - 1, day = cur === tg ? d.getDate() : (cur > tg ? dim : 1);
 var C = { dim: dim, day: day, left: dim - day + 1 };
-$("month").textContent = "Challenge · " + d.toLocaleString(undefined, {month:"long", year:"numeric"});
-$("left").textContent = C.left + (C.left === 1 ? " day left" : " days left");
+$("month").textContent = CHAL.label;
+$("left").textContent = cur > tg ? "Challenge ended" : C.left + (C.left === 1 ? " day left" : " days left");
 renderTeam(C);
 fitTotals();
 var f = $("feed"); f.innerHTML = "";
