@@ -216,7 +216,31 @@ button:focus-visible,input:focus-visible,a:focus-visible,[role=button]:focus-vis
 <div id="meBody"></div>
 </section>
 <section class="panel help" id="tab-help" role="tabpanel" aria-label="How to use" hidden>
-<div class="card help">
+<div class="card help" data-ch="dec">
+<h2>This month: Jump rope</h2>
+<p>December is jump rope. Your goal is 10,000 jumps for the month. Everyone has their own 10,000, and the team goal adds them all up.</p>
+</div>
+<div class="card help" data-ch="dec">
+<h2>First time</h2>
+<ol>
+<li>Open the Add tab and tap your name. If it isn't there, type it once.</li>
+<li>Tap Join Jump rope.</li>
+<li>Your phone remembers you. You won't need to enter your name again.</li>
+</ol>
+</div>
+<div class="card help" data-ch="dec">
+<h2>Adding jumps</h2>
+<ol>
+<li>Tap +100, +250, +500, or +1,000 after a session. For other amounts, use the + and − buttons and tap Add.</li>
+<li>Tapped by mistake? Tap Undo in the message that pops up. You have 8 seconds.</li>
+<li>Added too many earlier? Open the Me tab, find it under Your recent adds, and tap Remove.</li>
+</ol>
+</div>
+<div class="card help" data-ch="dec">
+<h2>Not jumping this month?</h2>
+<p>Tap your name on the Team tab, then tap Mark as out twice. You stop counting toward the team goal. Tap Bring back if you change your mind.</p>
+</div>
+<div class="card help" data-ch="nov">
 <h2>First time</h2>
 <ol>
 <li>Open the Add tab and tap your name. If it isn't there, type it once.</li>
@@ -224,7 +248,7 @@ button:focus-visible,input:focus-visible,a:focus-visible,[role=button]:focus-vis
 <li>Your phone remembers you. You won't need to enter your name again.</li>
 </ol>
 </div>
-<div class="card help">
+<div class="card help" data-ch="nov">
 <h2>Adding reps</h2>
 <ol>
 <li>Pick Push-ups or Sit-ups at the top, whichever you just did.</li>
@@ -233,7 +257,7 @@ button:focus-visible,input:focus-visible,a:focus-visible,[role=button]:focus-vis
 <li>Added too many earlier? Open the Me tab, find it under Your recent adds, and tap Remove.</li>
 </ol>
 </div>
-<div class="card help">
+<div class="card help" data-ch="nov">
 <h2>Your goal</h2>
 <p>Your goal is 2,000 push-ups, 2,000 sit-ups, or both (4,000 total) for the month. You choose. Push-ups and sit-ups add up together as one count.</p>
 <p>The Me tab shows the daily and weekly amount that finishes your goal on time. Tap any name on the Team tab to see theirs.</p>
@@ -241,7 +265,7 @@ button:focus-visible,input:focus-visible,a:focus-visible,[role=button]:focus-vis
 <div class="card help">
 <h2>Team goal</h2>
 <ul>
-<li>There is one team total, push-ups and sit-ups together.</li>
+<li>There is one team total, everyone's reps added together.</li>
 <li>The team is at 100% only when everyone is at 100% of their own goal.</li>
 <li>Extra reps past your goal are a bonus. They show on your own total but don't count toward the team.</li>
 <li>Each person who joins adds their goal to the team goal.</li>
@@ -252,7 +276,7 @@ button:focus-visible,input:focus-visible,a:focus-visible,[role=button]:focus-vis
 <h2>If someone drops out</h2>
 <p>Tap their name on the Team tab, then tap Mark as out twice. They stop counting toward the team goal, and the goal shrinks by their share. Tap Bring back if they return. A name added by mistake with no reps can be removed there too.</p>
 </div>
-<div class="card help">
+<div class="card help" data-ch="nov">
 <h2>Adding the other exercise later</h2>
 <p>Switch to it at the top of the Add tab and tap Join. Your goal goes up by 2,000.</p>
 <p>To drop one, tap Opt out at the bottom of the Add tab. Your goal goes down by 2,000 and your logged reps are kept.</p>
@@ -300,7 +324,7 @@ button:focus-visible,input:focus-visible,a:focus-visible,[role=button]:focus-vis
 <script>
 var CONFIG = {
 DB_URL: "https://pushups-2a3c6-default-rtdb.firebaseio.com",
-GOALS: { pushups: 2000, situps: 2000 }
+GOALS: { pushups: 2000, situps: 2000, jumprope: 10000 }
 };
 (function(){
 try{
@@ -312,22 +336,27 @@ document.getElementById("touchIcon").href = ic.toDataURL("image/png");
 })();
 (function(){
 var DB = CONFIG.DB_URL.replace(/\/+$/, "");
-var EXS = ["pushups", "situps"];
-var LABEL = { pushups: "Push-ups", situps: "Sit-ups" };
-var UNIT = { pushups: "push-ups", situps: "sit-ups" };
+var ALLEX = ["pushups", "situps", "jumprope"];
+var CHALS = { dec: { key: "2026-12", exs: ["jumprope"], label: "Dec 2026 \u00b7 Jump rope" }, nov: { key: "2026-11", exs: ["pushups", "situps"], label: "Nov 2026 \u00b7 Push-ups + Sit-ups" } };
+var CHK = (function(){ var s = null; try{ s = localStorage.getItem("pu_ch"); }catch(e){} var q = /[?&]c=(nov|dec)/.exec(location.search); if(q) s = q[1]; return s === "nov" ? "nov" : "dec"; })();
+var CHAL = CHALS[CHK]; window.__chal = { key: CHAL.key, exs: CHAL.exs, goals: CONFIG.GOALS, id: CHK };
+var EXS = CHAL.exs.slice();
+var LABEL = { pushups: "Push-ups", situps: "Sit-ups", jumprope: "Jump rope" };
+var UNIT = { pushups: "push-ups", situps: "sit-ups", jumprope: "jumps" };
+function MAXR(e){ return e === "jumprope" ? 5000 : 1000; }
 var $ = function(id){ return document.getElementById(id); };
 var store = {
 get:function(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } },
 set:function(k,v){ try{ localStorage.setItem(k,v); }catch(e){} }
 };
-var counts = { pushups:{}, situps:{} }, roster = { pushups:{}, situps:{} }, logAll = [], cheersAll = [];
+var counts = { pushups:{}, situps:{}, jumprope:{} }, roster = { pushups:{}, situps:{}, jumprope:{} }, logAll = [], cheersAll = [];
 var me = store.get("pu_name") || "", ex = store.get("pu_ex"), last = null, toastTimer = null, busy = false, again = false;
 var tab = "add", sheetName = "", sheetConfirm = "", changingName = false; var dropArm = "";
-if(EXS.indexOf(ex) < 0) ex = "pushups";
-var reps = parseInt(store.get("pu_reps"), 10); if(!(reps > 0 && reps <= 1000)) reps = 15;
-var draft = { name:"", pushups:false, situps:false };
+if(EXS.indexOf(ex) < 0) ex = EXS[0];
+var reps = parseInt(store.get(ex === "jumprope" ? "pu_reps_jr" : "pu_reps"), 10); if(!(reps > 0 && reps <= MAXR(ex))) reps = ex === "jumprope" ? 250 : 15;
+var draft = { name:"", pushups:false, situps:false, jumprope:false };
 function G(e){ return CONFIG.GOALS[e || ex]; }
-function monthKey(){ var d = new Date(); return d.getFullYear() + "-" + String(d.getMonth()+1).padStart(2,"0"); }
+function monthKey(){ return CHAL.key; }
 function cleanName(s){ return s.replace(/[.$#\[\]\/]/g,"").replace(/\s+/g," ").trim().slice(0,20); }
 function fmt(n){ return Math.round(n).toLocaleString(); }
 function ago(t){
@@ -360,10 +389,11 @@ var seen = {}, list = [];
 EXS.forEach(function(e){ Object.keys(roster[e] || {}).forEach(function(k){ if(!seen[k]){ seen[k] = 1; list.push(k); } }); });
 return list.sort(function(a,b){ return a.localeCompare(b); });
 }
+function knownNames(){ var seen = {}, list = []; ALLEX.forEach(function(e){ Object.keys(roster[e] || {}).forEach(function(k){ if(!seen[k]){ seen[k] = 1; list.push(k); } }); }); return list.sort(function(a,b){ return a.localeCompare(b); }); }
 function activeNames(){ return allNames().filter(function(k){ return !personOut(k); }); }
 function outNames(){ return allNames().filter(personOut); }
 function findName(typed){
-var t = typed.toLowerCase(), names = allNames();
+var t = typed.toLowerCase(), names = knownNames();
 for(var i = 0; i < names.length; i++) if(names[i].toLowerCase() === t) return names[i];
 return null;
 }
@@ -375,7 +405,7 @@ function streak(name){ var days = {}; logAll.forEach(function(x){ if(x.name === 
 var MILES = [[25,"A quarter of the way there. Great start."],[50,"Halfway! The team is on a roll."],[75,"Three quarters done. The finish line is in sight."],[100,"Team goal reached! Everybody did it."]];
 function mileLevel(pct){ var l = 0; MILES.forEach(function(m, i){ if(pct >= m[0]) l = i + 1; }); return l; }
 function team(){
-var names = activeNames(), goal = 0, counted = 0, raw = 0, atGoal = 0, by = { pushups: 0, situps: 0 };
+var names = activeNames(), goal = 0, counted = 0, raw = 0, atGoal = 0, by = { pushups: 0, situps: 0, jumprope: 0 };
 names.forEach(function(k){
 var g = pGoal(k), c = pCounted(k); goal += g; counted += c; raw += pRaw(k); if(c >= g) atGoal++;
 memberEx(k).forEach(function(e){ by[e] += cnt(k, e); });
@@ -393,7 +423,7 @@ var c = a[0] || {}, r = a[1] || {}, l = a[2] || {};
 var items = Object.keys(l).sort().map(function(k){ var e = l[k]; if(e) e.id = k; return e; }).filter(function(e){
 return e && typeof e.n === "number" && typeof e.name === "string" && typeof e.t === "number" && EXS.indexOf(e.ex) > -1 && typeof e.msg !== "string";
 });
-return { counts: { pushups: c.pushups || {}, situps: c.situps || {} }, roster: { pushups: r.pushups || {}, situps: r.situps || {} }, log: items, cheers: Object.keys(l).sort().map(function(k){ var e = l[k]; if(e) e.id = k; return e; }).filter(function(e){ return e && typeof e.msg === "string" && typeof e.to === "string" && typeof e.name === "string" && typeof e.t === "number"; }).map(function(e){ return { id: e.id, to: e.to, from: e.name, msg: e.msg, t: e.t }; }) };
+return { counts: ALLEX.reduce(function(o, e){ o[e] = c[e] || {}; return o; }, {}), roster: ALLEX.reduce(function(o, e){ o[e] = r[e] || {}; return o; }, {}), log: items, cheers: Object.keys(l).sort().map(function(k){ var e = l[k]; if(e) e.id = k; return e; }).filter(function(e){ return e && typeof e.msg === "string" && typeof e.to === "string" && typeof e.name === "string" && typeof e.t === "number"; }).map(function(e){ return { id: e.id, to: e.to, from: e.name, msg: e.msg, t: e.t }; }) };
 });
 }
 function bump(e, key, n, mk){ return put("/counts/" + (mk || monthKey()) + "/" + e + "/" + encodeURIComponent(key), {".sv":{"increment":n}}); }
@@ -427,9 +457,12 @@ return Promise.all(m.map(function(e){ return fetch(DB + "/roster/" + e + "/" + e
 .catch(function(){ toast("Couldn't remove. Check your connection.", false); refresh(); });
 }
 function calendar(){
-var d = new Date(), dim = new Date(d.getFullYear(), d.getMonth()+1, 0).getDate(), day = d.getDate();
+var p = CHAL.key.split("-"), y = +p[0], m = +p[1], d = new Date(), dim = new Date(y, m, 0).getDate();
+var cur = d.getFullYear() * 12 + d.getMonth(), tgt = y * 12 + m - 1;
+var day = cur === tgt ? d.getDate() : (cur > tgt ? dim : 1);
 return { dim: dim, day: day, left: dim - day + 1 };
 }
+function isPast(){ var p = CHAL.key.split("-"), d = new Date(); return d.getFullYear() * 12 + d.getMonth() > (+p[0]) * 12 + (+p[1]) - 1; }
 function daily(name){
 var m = {};
 logAll.forEach(function(x){ if(x.name === name && isMember(name, x.ex)){ var di = new Date(x.t).getDate(); m[di] = (m[di]||0) + x.n; } });
@@ -527,7 +560,7 @@ var body = $("addBody"); body.innerHTML = "";
 if(!me || changingName){
 var c = el("section", "card");
 c.appendChild(el("h2", "", "Who are you?"));
-var names = allNames();
+var names = knownNames();
 if(names.length){
 c.appendChild(el("p", "muted", "Tap your name. Your phone will remember it."));
 var chips = el("div", "chips");
@@ -541,14 +574,14 @@ nc.appendChild(el("h2", "", names.length ? "New here?" : "Add your name"));
 var inp = el("input"); inp.type = "text"; inp.id = "newName"; inp.maxLength = 20; inp.placeholder = "First name"; inp.autocomplete = "given-name";
 inp.value = draft.name; inp.addEventListener("input", function(){ draft.name = inp.value; });
 nc.appendChild(inp);
-nc.appendChild(el("p", "muted", "What are you doing?"));
+if(EXS.length > 1) nc.appendChild(el("p", "muted", "What are you doing?"));
 var checks = el("div", "checks");
 EXS.forEach(function(e){
 var lab = el("label", "check"), cb = el("input"); cb.type = "checkbox"; cb.checked = draft[e];
 cb.addEventListener("change", function(){ draft[e] = cb.checked; });
 lab.appendChild(cb); lab.appendChild(document.createTextNode(LABEL[e])); checks.appendChild(lab);
 });
-nc.appendChild(checks);
+if(EXS.length > 1) nc.appendChild(checks);
 nc.appendChild(btn("add solid", "Join", joinNew));
 body.appendChild(c.childNodes.length > 1 ? c : el("div"));
 body.appendChild(nc);
@@ -588,15 +621,15 @@ card.appendChild(el("p", "msg " + (P.done || P.diff >= 0 ? "ahead" : "behind"), 
 var sk = streak(me); if(sk >= 2) card.appendChild(el("div", "streak", sk + "-day streak. Keep it going!"));
 card.appendChild(el("div", "label", "Logging " + LABEL[ex]));
 var quick = el("div", "quick");
-[5, 10, 20, 25].forEach(function(n){ quick.appendChild(btn("q", "+" + n, function(){ add(n); })); });
+(ex === "jumprope" ? [100, 250, 500, 1000] : [5, 10, 20, 25]).forEach(function(n){ quick.appendChild(btn("q", "+" + fmt(n), function(){ add(n); })); });
 card.appendChild(quick);
 var cu = el("div", "custom"), st = el("div", "stepper");
-st.appendChild(btn("", "−", function(){ setReps(reps - (reps > 25 ? 5 : 1)); }));
-var ci = el("input"); ci.type = "number"; ci.id = "custom"; ci.inputMode = "numeric"; ci.min = 1; ci.max = 1000; ci.value = reps; ci.setAttribute("aria-label", "Amount to add");
+st.appendChild(btn("", "−", function(){ setReps(reps - stp(false)); }));
+var ci = el("input"); ci.type = "number"; ci.id = "custom"; ci.inputMode = "numeric"; ci.min = 1; ci.max = MAXR(ex); ci.value = reps; ci.setAttribute("aria-label", "Amount to add");
 ci.addEventListener("change", function(){ setReps(ci.value); });
 ci.addEventListener("keydown", function(e){ if(e.key === "Enter"){ setReps(ci.value); add(reps); } });
 st.appendChild(ci);
-st.appendChild(btn("", "+", function(){ setReps(reps + (reps >= 25 ? 5 : 1)); }));
+st.appendChild(btn("", "+", function(){ setReps(reps + stp(true)); }));
 cu.appendChild(st);
 var ab = btn("add", "Add " + reps, function(){ setReps(ci.value); add(reps); }); ab.id = "addCustom"; cu.appendChild(ab);
 card.appendChild(cu);
@@ -620,7 +653,7 @@ if(T.counted >= T.goal){ p.textContent = "Team goal reached. Everyone is at 100%
 else if(diff >= 0){ p.textContent = fmt(diff) + " ahead of pace · team needs " + fmt(need) + " a day"; p.className = "pacetxt ahead"; }
 else { p.textContent = fmt(-diff) + " behind pace · team needs " + fmt(need) + " a day"; p.className = "pacetxt behind"; }
 $("extratxt").textContent = T.atGoal + " of " + T.people + " at goal" + (T.extra ? " · " + fmt(T.extra) + " extra reps not counted" : "");
-$("splittxt").textContent = "Push-ups " + fmt(T.by.pushups) + " · Sit-ups " + fmt(T.by.situps);
+$("splittxt").textContent = EXS.map(function(e){ return LABEL[e] + " " + fmt(T.by[e]); }).join(" · ");
 var ts = todayStats(), lvl = mileLevel(T.counted / T.goal * 100), nextM = MILES[lvl], mt = $("miletxt");
 $("todaytxt").textContent = ts.reps ? "Today: " + fmt(ts.reps) + " reps from " + ts.people + (ts.people === 1 ? " person" : " people") + (ts.big && ts.big.n >= 20 ? ". Biggest set: " + ts.big.name + " +" + ts.big.n : "") : "No reps logged today yet. Be the first!";
 if(nextM){ mt.textContent = (lvl ? MILES[lvl - 1][1] + " " : "") + "Next: " + nextM[0] + "% in " + fmt(Math.ceil(T.goal * nextM[0] / 100 - T.counted)) + " reps"; mt.className = "pill"; } else { mt.textContent = MILES[3][1]; mt.className = "pill win"; }
@@ -724,10 +757,10 @@ b.appendChild(a);
 }
 function render(){
 var C = calendar(), d = new Date();
-$("month").textContent = d.toLocaleString(undefined, {month:"long", year:"numeric"});
-$("left").textContent = C.left + (C.left === 1 ? " day left" : " days left");
+$("month").textContent = CHAL.label;
+$("left").textContent = isPast() ? "Challenge ended" : C.left + (C.left === 1 ? " day left" : " days left");
 document.querySelectorAll("#seg button").forEach(function(b){ b.setAttribute("aria-pressed", b.getAttribute("data-ex") === ex ? "true" : "false"); });
-$("seg").hidden = (tab !== "add");
+$("seg").hidden = (tab !== "add" || EXS.length < 2);
 renderAdd(); renderCheerBox(); renderTeam(); renderMe(); renderSheet();
 }
 function celebrate(){
@@ -756,7 +789,7 @@ if(!typed){ toast("Type your name first.", false); return; }
 var chosen = EXS.filter(function(e){ return draft[e]; });
 if(!chosen.length) chosen = [ex];
 var name = findName(typed) || typed;
-me = name; store.set("pu_name", me); changingName = false; draft = { name:"", pushups:false, situps:false };
+me = name; store.set("pu_name", me); changingName = false; draft = { name:"", pushups:false, situps:false, jumprope:false };
 chosen.forEach(function(e){ if(!isMember(name, e)) setRoster(e, name, false); });
 render();
 }
@@ -803,17 +836,19 @@ var ta = el("textarea"); ta.id = "cheerTxt"; ta.maxLength = 100; ta.placeholder 
 w.appendChild(btn("add solid", "Send cheer", function(){ sendCheer(k, cheerText); }));
 return w;
 }
-function cheer(n, unit){ var tier = n >= 100 ? "ABSOLUTE LEGEND" : n >= 50 ? "BEAST MODE" : n >= 30 ? "Big set, big respect" : CHEERS[Math.floor(Math.random() * CHEERS.length)]; var msg = "+" + n + " " + unit + ". " + tier + "!"; if(pCounted(me) >= pGoal(me)) msg = "+" + n + " " + unit + ". You hit your goal! 🎉"; else if(n >= 50) msg += " 🔥"; return msg; }
+var XPUNS = ["Ho ho ho, nice jumps","Jingle all the way","Santa put you on the Nice List","Rudolph is jealous of that rope","Deck the halls, not your ankles","Snow joke, that was great","Fa la la la LEAP","Elf-ing awesome","Reindeer-ly impressive","Sleigh, queen, sleigh","Mistle-TOE barely touched the floor","Frosty wants your cardio"];
+var BPUNS = ["Slow and smooth, just like that","Golden hour energy","Feel that glow","Easy rhythm, beautiful","The sun is setting, you are rising","Warm, steady, effortless","Nice and slow, keep it going","Look at you glow","Waves are jealous"];
+function cheer(n, unit){ var sc = unit === "jumps" ? 10 : 1; var tier = n >= 100 * sc ? "ABSOLUTE LEGEND" : n >= 50 * sc ? "BEAST MODE" : n >= 30 * sc ? "Big set, big respect" : CHEERS[Math.floor(Math.random() * CHEERS.length)]; if(window.__theme === "xmas") tier = XPUNS[Math.floor(Math.random() * XPUNS.length)]; else if(window.__theme === "beach") tier = BPUNS[Math.floor(Math.random() * BPUNS.length)]; var msg = "+" + fmt(n) + " " + unit + ". " + tier + "!"; if(pCounted(me) >= pGoal(me)) msg = "+" + fmt(n) + " " + unit + ". You hit your goal! 🎉"; else if(n >= 50 * sc) msg += " 🔥"; return msg; }
 function add(n){
 n = Math.floor(Number(n));
 if(!me || !isMember(me, ex) || isOut(me, ex)){ return; }
-if(!(n > 0 && n <= 1000)){ toast("Enter a number from 1 to 1,000.", false); return; }
+if(!(n > 0 && n <= MAXR(ex))){ toast("Enter a number from 1 to " + fmt(MAXR(ex)) + ".", false); return; }
 var mk = monthKey(), e = ex, name = me, entry = { n:n, name:name, ex:e, t:Date.now(), id:null };
 var wasDone = pGoal(name) > 0 && pCounted(name) >= pGoal(name);
 counts[e][name] = cnt(name, e) + n; logAll.push(entry); render();
 addLog(e, name, n, entry.t).then(function(id){
 entry.id = id;
-return bump(e, name, n, mk).then(function(){ last = {ex:e, key:name, n:n, id:id, mk:mk, entry:entry}; toast(cheer(n, UNIT[e]), true); if(n >= 30 || (!wasDone && pCounted(name) >= pGoal(name))) confetti(n >= 100 || !wasDone); refresh(); })
+return bump(e, name, n, mk).then(function(){ last = {ex:e, key:name, n:n, id:id, mk:mk, entry:entry}; toast(cheer(n, UNIT[e]), true); var sk = e === "jumprope" ? 10 : 1; if(n >= 30 * sk || (!wasDone && pCounted(name) >= pGoal(name))) confetti(n >= 100 * sk || !wasDone); refresh(); })
 .catch(function(err){ removeLog(mk, id); throw err; });
 }).catch(function(){
 counts[e][name] = Math.max(0, cnt(name, e) - n);
@@ -830,20 +865,21 @@ render();
 bump(l.ex, l.key, -l.n, l.mk).then(function(){ return removeLog(l.mk, l.id); }).then(refresh)
 .catch(function(){ toast("Couldn't undo. Check your connection.", false); refresh(); });
 }
+function stp(up){ if(ex === "jumprope") return reps >= 1000 ? 100 : 50; return up ? (reps >= 25 ? 5 : 1) : (reps > 25 ? 5 : 1); }
 function setReps(v){
 v = Math.floor(Number(v));
-if(!(v > 0)) v = 1; if(v > 1000) v = 1000;
-reps = v; store.set("pu_reps", String(v));
+if(!(v > 0)) v = 1; if(v > MAXR(ex)) v = MAXR(ex);
+reps = v; store.set(ex === "jumprope" ? "pu_reps_jr" : "pu_reps", String(v));
 var ci = $("custom"), ab = $("addCustom");
 if(ci) ci.value = v; if(ab) ab.textContent = "Add " + v;
 }
-function setEx(e){ ex = e; store.set("pu_ex", e); render(); }
+function setEx(e){ ex = e; store.set("pu_ex", e); var r0 = parseInt(store.get(e === "jumprope" ? "pu_reps_jr" : "pu_reps"), 10); reps = (r0 > 0 && r0 <= MAXR(e)) ? r0 : (e === "jumprope" ? 250 : 15); render(); }
 function setTab(t){
 if(["add","team","me","help"].indexOf(t) < 0) t = "add";
 tab = t;
 ["add","team","me","help"].forEach(function(k){ $("tab-" + k).hidden = (k !== t); });
 document.querySelectorAll(".tabs button").forEach(function(b){ b.setAttribute("aria-selected", b.getAttribute("data-tab") === t ? "true" : "false"); });
-$("seg").hidden = (t !== "add");
+$("seg").hidden = (t !== "add" || EXS.length < 2);
 try{ history.replaceState(null, "", "#" + t); }catch(e){}
 window.scrollTo(0, 0);
 if(t === "team") fitTotal();
@@ -863,6 +899,8 @@ document.addEventListener("keydown", function(e){ if(e.key === "Escape" && !$("s
 window.addEventListener("hashchange", function(){ setTab(location.hash.replace("#","")); });
 window.addEventListener("resize", fitTotal);
 try{ if(document.fonts && document.fonts.ready) document.fonts.ready.then(fitTotal); }catch(e){}
+document.querySelectorAll("[data-ch]").forEach(function(c){ c.hidden = c.getAttribute("data-ch") !== CHK; });
+if(EXS.indexOf("jumprope") > -1) document.documentElement.classList.add("jr");
 setTab(location.hash.replace("#","") || "add");
 render(); setStatus(""); refresh();
 try{
@@ -972,8 +1010,8 @@ var tot=document.getElementById("total"),busy=false,last=0;
 if(tot){new MutationObserver(function(){if(busy)return;var v=parseInt((tot.textContent||"").replace(/[^0-9]/g,""),10);if(isNaN(v))return;var from=last;last=v;if(RM||v<=from){return;}var fin=tot.textContent,t0=performance.now();busy=true;(function f(now){var p=Math.min(1,(now-t0)/700),e=1-Math.pow(1-p,3);tot.textContent=Math.round(from+(v-from)*e).toLocaleString("en-US");if(p<1)requestAnimationFrame(f);else{tot.textContent=fin;setTimeout(function(){busy=false;},30);}})(t0);setTimeout(chart,1200);}).observe(tot,{childList:true,characterData:true,subtree:true});}
 var card=null;
 function chart(){var team=document.getElementById("tab-team");if(!team)return;if(!card){card=document.createElement("div");card.className="usa-card";card.id="usaChart";var h=team.querySelector(".hero");if(h&&h.parentNode===team)h.insertAdjacentElement("afterend",card);else team.insertBefore(card,team.firstChild);}
-var d=new Date(),dim=new Date(d.getFullYear(),d.getMonth()+1,0).getDate(),mk=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0");
-fetch(D+"/log/"+mk+".json?orderBy=%22%24key%22&limitToLast=1000").then(function(r){return r.json();}).then(function(L){return fetch(D+"/roster.json").then(function(r){return r.json();}).catch(function(){return null;}).then(function(RS){var n=0;["pushups","situps"].forEach(function(e){var o=(RS&&RS[e])||{};Object.keys(o).forEach(function(k){if(!(o[k]&&o[k].out===true))n+=2000;});});window.__tg=n;return L;});}).then(function(L){var days=[];for(var i=0;i<=dim;i++)days.push(0);Object.keys(L||{}).forEach(function(k){var e=L[k];if(!e||typeof e.n!=="number"||typeof e.msg==="string"||typeof e.t!=="number")return;var dt=new Date(e.t);if(dt.getFullYear()===d.getFullYear()&&dt.getMonth()===d.getMonth())days[dt.getDate()]+=e.n;});render(days,dim,d.getDate(),d);}).catch(function(e){window.__chartErr=String(e&&e.message||e);});}
+var d=new Date(),CH=window.__chal||{key:d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0"),exs:["pushups","situps"],goals:{pushups:2000,situps:2000}},cp=CH.key.split("-"),cy=+cp[0],cmn=+cp[1]-1,dim=new Date(cy,cmn+1,0).getDate(),mk=CH.key;
+fetch(D+"/log/"+mk+".json?orderBy=%22%24key%22&limitToLast=1000").then(function(r){return r.json();}).then(function(L){return fetch(D+"/roster.json").then(function(r){return r.json();}).catch(function(){return null;}).then(function(RS){var n=0;CH.exs.forEach(function(e){var o=(RS&&RS[e])||{};Object.keys(o).forEach(function(k){if(!(o[k]&&o[k].out===true))n+=CH.goals[e];});});window.__tg=n;return L;});}).then(function(L){var days=[];for(var i=0;i<=dim;i++)days.push(0);Object.keys(L||{}).forEach(function(k){var e=L[k];if(!e||typeof e.n!=="number"||typeof e.msg==="string"||typeof e.t!=="number")return;var dt=new Date(e.t);if(dt.getFullYear()===cy&&dt.getMonth()===cmn&&CH.exs.indexOf(e.ex)>-1)days[dt.getDate()]+=e.n;});render(days,dim,(d.getFullYear()===cy&&d.getMonth()===cmn)?d.getDate():dim,d);}).catch(function(e){window.__chartErr=String(e&&e.message||e);});}
 function follow(a,marks,fn){if(!dingOn||!ctx())return;var k=0;(function step(){var st=a.playState;if(st==="idle"||!dingOn)return;var p=a.effect.getComputedTiming().progress;if(p==null)p=0;while(k<marks.length&&p>=marks[k]){if(!document.hidden)fn(marks[k],k);k++;}if(k<marks.length&&st!=="finished")requestAnimationFrame(step);})();}function tickMarks(n){var a=[];for(var q=1;q<=n;q++)a.push(q/n*0.97);return a;}var cSig="",cReset=true,cTimers=[];function render(days,dim,today,d){var vis=card.offsetParent!==null;var sig=days.join(",");if(sig===cSig&&!cReset)return;if(vis){cSig=sig;cReset=false;}cTimers.forEach(clearTimeout);cTimers=[];
 var mx=Math.max.apply(null,days.slice(1).concat([10,(window.__tg||0)/dim])),W=300,H=96,bw=W/dim,svg='<svg viewBox="0 0 '+W+" "+(H+4)+'" width="100%" role="img" aria-label="Team reps by day">';
 for(var i=1;i<=dim;i++){var h=Math.max(days[i]?3:1.5,days[i]/mx*H),fill=i===today?"#F2F2F2":i<today?"#6B7F94":"#262626";svg+='<rect class="ub" data-d="'+i+'" data-v="'+days[i]+'" x="'+((i-1)*bw+1)+'" y="'+(H-h+2)+'" width="'+(bw-2)+'" height="'+h+'" rx="1.5" fill="'+fill+'"/>';}
@@ -1025,9 +1063,13 @@ function mk(tag,css,txt){var e=document.createElement(tag);if(css)e.style.cssTex
 function build(){var help=document.getElementById("tab-help");if(!help||document.getElementById("setCard"))return;
 var card=mk("div","margin-bottom:12px");card.className="card";card.id="setCard";
 card.appendChild(mk("div","font-weight:700;margin:0 0 10px","Settings"));
+card.appendChild(mk("div","font-size:12px;opacity:.7;margin:0 0 6px;letter-spacing:.04em","Challenge"));
+var crow=mk("div","display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px");
+[["December: Jump rope","dec"],["November: Push-ups + Sit-ups","nov"]].forEach(function(o){var on=o[1]===((window.__chal&&window.__chal.id)||"dec");var b=mk("button","flex:1 1 40%;padding:12px 6px;border-radius:10px;border:1px solid var(--line);background:"+(on?"var(--accent)":"var(--surface)")+";color:"+(on?"var(--accent-ink,#fff)":"var(--ink)")+";font:inherit;font-weight:600;cursor:pointer",o[0]);b.type="button";b.addEventListener("click",function(){if(on)return;try{localStorage.setItem("pu_ch",o[1]);}catch(e){}location.reload();});crow.appendChild(b);});
+card.appendChild(crow);
 card.appendChild(mk("div","font-size:12px;opacity:.7;margin:0 0 6px;letter-spacing:.04em","Theme"));
-var row=mk("div","display:flex;gap:8px;margin-bottom:14px");
-[["Original","orig"],["Navy SEAL","seal"],["Air Force","af"],["Army","army"]].forEach(function(o){var on=o[1]===(window.__theme||"orig");var b=mk("button","flex:1;padding:12px 2px;border-radius:10px;border:1px solid var(--line);background:"+(on?"var(--accent)":"var(--surface)")+";color:"+(on?"#fff":"var(--ink)")+";font:inherit;font-weight:600;cursor:pointer",o[0]);b.type="button";b.addEventListener("click",function(){if(on)return;try{localStorage.setItem("usa_theme",o[1]);}catch(e){}location.reload();});row.appendChild(b);});
+var row=mk("div","display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px");
+[["Original","orig"],["Navy SEAL","seal"],["Air Force","af"],["Army","army"],["Christmas","xmas"],["Beach","beach"]].forEach(function(o){var on=o[1]===(window.__theme||"orig");var b=mk("button","flex:1 1 28%;padding:12px 2px;border-radius:10px;border:1px solid var(--line);background:"+(on?"var(--accent)":"var(--surface)")+";color:"+(on?"#fff":"var(--ink)")+";font:inherit;font-weight:600;cursor:pointer",o[0]);b.type="button";b.addEventListener("click",function(){if(on)return;try{localStorage.setItem("usa_theme",o[1]);}catch(e){}location.reload();});row.appendChild(b);});
 card.appendChild(row);
 if(seal){var hb=document.querySelectorAll(".usa-snd button");
 [["Music",0],["Sounds and clicks",1],["Night vision",2]].forEach(function(o){var src=hb[o[1]];if(!src)return;var r=mk("div","display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-top:1px solid var(--line)");r.appendChild(mk("span","",o[0]));
@@ -1037,5 +1079,189 @@ sw.addEventListener("click",function(){src.click();paint();});r.appendChild(sw);
 help.insertBefore(card,help.firstChild);}
 if(window.__theme==="af"){var ck=document.querySelector(".usa-clock");if(ck&&ck.parentNode){var rd=document.createElement("div");rd.className="usa-radar";ck.parentNode.insertBefore(rd,ck);}}build();setTimeout(build,600);
 })();</script>
+<style id="seasoncss">
+html.jr .tag{display:none}
+html.jr .todaynum{font-size:44px}html.jr .todaynum small{font-size:22px}html.jr button.q{font-size:16px;padding:0 2px}
+.season{position:fixed;top:0;right:0;bottom:0;left:0;z-index:0;pointer-events:none;overflow:hidden;display:none}
+html.xmas .season,html.beach .season{display:block}
+html.xmas .wrap,html.beach .wrap{position:relative;z-index:2}
+html.xmas .tabs,html.beach .tabs{z-index:6}
+@media (prefers-reduced-motion:reduce){.season *{animation:none!important}}
+
+/* ---------- CHRISTMAS (funny) ---------- */
+html.xmas:root:root:root{--bg:#0A1A12;--surface:#12291D;--ink:#FFF8EC;--muted:#B3CDB9;--line:#28483A;--accent:#E8403F;--accent-ink:#FFFFFF;--accent2:#F6C945;--good:#5BE08A;--warn:#F6C945;color-scheme:dark}
+html.xmas{background:#0A1A12}
+html.xmas body{background:radial-gradient(120% 60% at 50% -10%,#1B4A32 0%,rgba(10,26,18,0) 60%),radial-gradient(80% 40% at 100% 100%,#3A0F14 0%,rgba(10,26,18,0) 70%),#0A1A12;background-attachment:fixed;padding-top:max(46px,calc(env(safe-area-inset-top,0px) + 34px))}
+html.xmas .month,html.xmas .label,html.xmas .card h2,html.xmas .tabs button{font-family:"Mountains of Christmas",var(--body);letter-spacing:.02em}
+html.xmas .month{font-size:19px;text-transform:none;color:#F6C945}
+html.xmas .label{font-size:16px;text-transform:none;color:#FFD9A8}
+html.xmas .card{border-color:#3C6B53;box-shadow:0 0 0 1px rgba(246,201,69,.08) inset}
+html.xmas .total{color:#FFF8EC;text-shadow:0 0 22px rgba(232,64,63,.55),0 2px 0 #7A1517}
+html.xmas .hero .total{position:relative;width:max-content;max-width:100%}
+html.xmas .hero .total::before{content:"\1F385";position:absolute;right:-.28em;top:-.26em;font-size:.34em;transform:rotate(14deg);filter:drop-shadow(0 2px 4px rgba(0,0,0,.5))}
+html.xmas .fill,html.xmas .bar i{background:repeating-linear-gradient(135deg,#E8403F 0 9px,#FFFFFF 9px 18px);background-size:25.5px 25.5px;animation:xmcane 3.2s linear infinite;opacity:1}
+@keyframes xmcane{to{background-position:25.5px 0}}
+html.xmas .pace{background:#F6C945;opacity:.9}
+html.xmas button.add.solid,html.xmas .pill.win{background:linear-gradient(180deg,#F25451,#C92B2C);border-color:#C92B2C;box-shadow:0 2px 0 #7A1517}
+html.xmas button.add.solid:active{transform:translateY(1px);box-shadow:0 1px 0 #7A1517}
+html.xmas button.add{border-color:#E8403F;color:#FFB7B0}
+html.xmas .q{border-color:#3C6B53}
+html.xmas .tabs{background:#0E2218;border-top:2px solid #E8403F;box-shadow:0 -6px 0 -3px #F6C945}
+html.xmas .tabs button[aria-selected="true"]{color:#F6C945}
+html.xmas .seg button[aria-pressed="true"]{background:#E8403F;color:#fff}
+html.xmas #board>li:nth-child(1) .nm::before{content:"\1F385  "}
+html.xmas #board>li:nth-child(2) .nm::before{content:"\1F98C  "}
+html.xmas #board>li:nth-child(3) .nm::before{content:"\26C4  "}
+html.xmas #board>li:last-child:not(:nth-child(-n+3)) .nm::before{content:"\1FAA8  "}
+html.xmas .xm-lights{position:fixed;top:0;left:0;right:0;height:40px;z-index:3}
+html.xmas .xm-lights svg{display:block;width:100%;height:40px}
+html.xmas .xm-lights .b{animation:xmtw 2.6s ease-in-out infinite alternate}
+@keyframes xmtw{0%{opacity:.35}100%{opacity:1}}
+html.xmas .xs{position:absolute;top:-12px;color:#fff;opacity:.85;line-height:1;animation:xmfall linear infinite;will-change:transform}
+@keyframes xmfall{0%{transform:translate3d(0,-5vh,0)}50%{transform:translate3d(var(--dx),55vh,0)}100%{transform:translate3d(0,112vh,0)}}
+html.xmas .toast{background:#FFF8EC;color:#0A1A12;border:2px solid #E8403F}
+
+/* ---------- BEACH SUNSET ---------- */
+html.beach:root:root:root{--bg:#1B0E31;--surface:rgba(38,14,52,.62);--ink:#FFF0E2;--muted:#E8C3C0;--line:rgba(255,196,150,.22);--accent:#FF8A5B;--accent-ink:#2A0B2E;--accent2:#FF4F8B;--good:#FFD27A;--warn:#FF9EB5;color-scheme:dark}
+html.beach{background:#1B0E31}
+html.beach body{background:transparent}
+html.beach .month,html.beach .label,html.beach .card h2{font-family:"Playfair Display",Georgia,serif;font-style:italic;font-weight:500;letter-spacing:.02em;text-transform:none}
+html.beach .month{font-size:17px;color:#FFD9A8}
+html.beach .label{font-size:15px;color:#FFD9C6}
+html.beach .card,html.beach .pill,html.beach .toast{backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+html.beach .card{border-color:rgba(255,196,150,.22);box-shadow:0 10px 40px rgba(20,4,30,.35)}
+html.beach .total{background:linear-gradient(180deg,#FFF3C9 0%,#FFB36B 55%,#FF5C8A 100%);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;filter:drop-shadow(0 4px 18px rgba(255,120,80,.45))}
+html.beach .fill,html.beach .bar i{background:linear-gradient(90deg,#FFB36B,#FF4F8B);opacity:1;box-shadow:0 0 12px rgba(255,120,110,.55)}
+html.beach .track,html.beach .bar{background:rgba(255,224,200,.16)}
+html.beach .pace{background:#FFF0E2;opacity:.7}
+html.beach button.add.solid,html.beach .pill.win{background:linear-gradient(90deg,#FF9A5C,#FF5C8A);border-color:transparent;color:#2A0B2E;box-shadow:0 8px 22px rgba(255,92,138,.35)}
+html.beach button.add{border-color:#FF9A7A;color:#FFC9B2}
+html.beach .q,html.beach .chip,html.beach input[type=number],html.beach input[type=text],html.beach textarea{background:rgba(255,236,220,.08);border-color:rgba(255,196,150,.3)}
+html.beach .tabs{background:rgba(27,10,44,.72);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-top:1px solid rgba(255,196,150,.25)}
+html.beach .tabs button[aria-selected="true"]{color:#FFB36B}
+html.beach .seg{background:rgba(255,224,200,.14)}
+html.beach .seg button[aria-pressed="true"]{background:linear-gradient(90deg,#FF9A5C,#FF5C8A);color:#2A0B2E}
+html.beach .sheetbox{background:#2A1145}
+html.beach .toast{background:rgba(255,240,226,.92);color:#2A0B2E}
+html.beach .bs-sh{animation:bsshim 4.6s ease-in-out infinite alternate}
+@keyframes bsshim{0%{opacity:.25;transform:translateX(-5px)}100%{opacity:.9;transform:translateX(5px)}}
+html.beach .bs-tw{animation:bstw 3.4s ease-in-out infinite alternate}
+@keyframes bstw{0%{opacity:.15}100%{opacity:.9}}
+html.beach .bs-cloud{animation:bsdrift 40s linear infinite alternate}
+@keyframes bsdrift{0%{transform:translateX(-14px)}100%{transform:translateX(18px)}}
+html.beach .wrap{text-shadow:0 1px 2px rgba(30,6,40,.85),0 0 12px rgba(30,6,40,.65)}
+html.beach .row{background:rgba(24,8,38,.3);border-radius:12px}
+html.beach .total{text-shadow:none}
+html.beach .q,html.beach .tabs button{color:#FFF0E2}
+html.beach .tabs button[aria-selected="true"]{color:#FFB36B}
+html.beach button.link,html.beach .foot,html.beach .foot a,html.beach .foot .st,html.beach .hint{color:#FFF3E6;text-shadow:0 1px 3px rgba(40,6,40,.9),0 0 14px rgba(40,6,40,.8)}
+html.beach .foot a{text-decoration:underline}
+html.xmas button.link,html.xmas .foot a,html.xmas .more summary{color:#FFD76A}
+
+/* slow sunset: sets over ~2 minutes, then rises again (alternate). Static golden hour if motion is reduced. */
+html.beach .bs-cy{animation-duration:130s;animation-timing-function:ease-in-out;animation-delay:-52s;animation-iteration-count:infinite;animation-direction:alternate;animation-fill-mode:both}
+html.beach .bs-sun{transform:translateY(105px);animation-name:bssun}
+html.beach .bs-glow{opacity:1;animation-name:bsglowk}
+html.beach .bs-disc{fill:#FFC95E;animation-name:bsdisc}
+html.beach .bs-day{opacity:.2;animation-name:bsday}
+html.beach .bs-night{opacity:0;animation-name:bsnight}
+html.beach .bs-stars{opacity:.15;animation-name:bsstars}
+html.beach .bs-refl{opacity:1;animation-name:bsrefl}
+@keyframes bssun{0%{transform:translateY(0)}100%{transform:translateY(225px)}}
+@keyframes bsglowk{0%{opacity:.5}45%{opacity:1}100%{opacity:.35}}
+@keyframes bsdisc{0%{fill:#FFE2A0}45%{fill:#FFC95E}80%{fill:#FF8A4C}100%{fill:#E8542F}}
+@keyframes bsday{0%{opacity:.9}50%{opacity:0}100%{opacity:0}}
+@keyframes bsnight{0%{opacity:0}45%{opacity:0}100%{opacity:.85}}
+@keyframes bsstars{0%{opacity:0}55%{opacity:.1}100%{opacity:1}}
+@keyframes bsrefl{0%{opacity:.35}45%{opacity:1}100%{opacity:.1}}
+html.beach .bs-sway{animation:bssway 6.5s ease-in-out infinite alternate;transform-box:view-box}
+html.beach .bs-sway2{animation:bssway 8.5s ease-in-out infinite alternate-reverse}
+@keyframes bssway{0%{transform:rotate(-1.4deg)}100%{transform:rotate(1.6deg)}}
+</style><script>(function(){
+var t = window.__theme;
+if(t !== "xmas" && t !== "beach") return;
+var h = document.documentElement; h.classList.add(t);
+function mk(tag, cls){ var e = document.createElement(tag); if(cls) e.className = cls; return e; }
+var ln = document.createElement("link"); ln.rel = "stylesheet";
+ln.href = t === "xmas" ? "https://fonts.googleapis.com/css2?family=Mountains+of+Christmas:wght@700&display=swap" : "https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@1,500&display=swap";
+document.head.appendChild(ln);
+var sc = mk("div", "season"); sc.setAttribute("aria-hidden", "true");
+var NS = "http://www.w3.org/2000/svg";
+if(t === "xmas"){
+  var cols = ["#E8403F", "#F6C945", "#5BE08A", "#6FB8FF"], n = 14, W = 400, s = '<svg viewBox="0 0 400 40" preserveAspectRatio="none"><path d="M0 4 Q 14.3 22 28.6 8 T 57.2 8 T 85.8 8 T 114.4 8 T 143 8 T 171.6 8 T 200.2 8 T 228.8 8 T 257.4 8 T 286 8 T 314.6 8 T 343.2 8 T 371.8 8 T 400.4 8" fill="none" stroke="#143826" stroke-width="2"/>';
+  for(var i = 0; i < n; i++){ var x = 14 + i * (372 / (n - 1)), y = (i % 2 ? 22 : 24); s += '<circle class="b" cx="' + x.toFixed(1) + '" cy="' + y + '" r="4.2" fill="' + cols[i % 4] + '" style="animation-delay:-' + (i * 0.37).toFixed(2) + 's"/>'; }
+  s += '</svg>';
+  var lights = mk("div", "xm-lights"); lights.innerHTML = s; sc.appendChild(lights);
+  var flakes = ["❄", "❅", "•"], f = 26;
+  for(var j = 0; j < f; j++){ var e = mk("i", "xs"); e.textContent = flakes[j % 3]; var sz = 9 + Math.round(Math.random() * 12); e.style.cssText = "left:" + (Math.random() * 100).toFixed(1) + "%;font-size:" + sz + "px;opacity:" + (0.45 + Math.random() * 0.45).toFixed(2) + ";animation-duration:" + (14 + Math.random() * 14).toFixed(1) + "s;animation-delay:-" + (Math.random() * 24).toFixed(1) + "s;--dx:" + (Math.round(Math.random() * 60) - 30) + "px"; sc.appendChild(e); }
+} else {
+  var T = 'class="bs-cy ', SW = [];
+  function f1(v){ return v.toFixed(1); }
+  // a realistic coconut palm: tapered curved trunk with rings, arching feathered fronds, drooping dead fronds, coconuts
+  function palm(x, y, scale, tx, ty, cls, seed){
+    var rnd = (function(s){ return function(){ s = (s * 9301 + 49297) % 233280; return s / 233280; }; })(seed);
+    var base = '#0B0314', out = '<g transform="translate(' + x + ' ' + y + ') scale(' + scale + ')">';
+    // trunk: cubic centerline, width tapers from base to crown
+    var c1x = -10, c1y = ty * 0.38, c2x = tx * 0.95, c2y = ty * 0.72, N = 22, L = [], R = [], ring = '';
+    function pt(t){ var u = 1 - t; return [u*u*u*0 + 3*u*u*t*c1x + 3*u*t*t*c2x + t*t*t*tx, 3*u*u*t*c1y + 3*u*t*t*c2y + t*t*t*ty + 0]; }
+    for(var i = 0; i <= N; i++){ var t = i / N, p = pt(t), q = pt(Math.min(1, t + 0.02)), p0 = pt(Math.max(0, t - 0.02)); var dx = q[0] - p0[0], dy = q[1] - p0[1], m = Math.sqrt(dx*dx + dy*dy) || 1, nx = -dy / m, ny = dx / m, w = (7.4 - 3.4 * t) + (t < 0.08 ? (0.08 - t) * 40 : 0); L.push(f1(p[0] + nx * w) + ' ' + f1(p[1] + ny * w)); R.push(f1(p[0] - nx * w) + ' ' + f1(p[1] - ny * w)); if(i > 1 && i < N && i % 2 === 0) ring += 'M' + f1(p[0] + nx * w) + ' ' + f1(p[1] + ny * w) + 'L' + f1(p[0] - nx * w) + ' ' + f1(p[1] - ny * w); }
+    out += '<path d="M' + L.join('L') + 'L' + R.reverse().join('L') + 'Z" fill="' + base + '"/><path d="' + ring + '" stroke="#24123A" stroke-width="1" fill="none" opacity=".7"/>';
+    // crown
+    out += '<g class="' + cls + '" style="transform-origin:' + tx + 'px ' + ty + 'px"><g transform="translate(' + tx + ' ' + ty + ')">';
+    var fr = [[-168, 126], [-145, 138], [-120, 124], [-95, 100], [-70, 124], [-45, 138], [-20, 128], [6, 110], [172, 110], [104, 66], [78, 66]];
+    fr.forEach(function(a){
+      var th = a[0] * Math.PI / 180, len = a[1] * (0.92 + rnd() * 0.16), cx = Math.cos(th), sy = Math.sin(th);
+      var droop = len * (0.3 + 0.62 * Math.abs(cx));
+      var P0 = [0, 0], P1 = [cx * len * 0.5, sy * len * 0.5 - len * 0.08], P2 = [cx * len, sy * len + droop];
+      function B(t){ var u = 1 - t; return [u*u*P0[0] + 2*u*t*P1[0] + t*t*P2[0], u*u*P0[1] + 2*u*t*P1[1] + t*t*P2[1]]; }
+      function D(t){ var u = 1 - t; return [2*u*(P1[0]-P0[0]) + 2*t*(P2[0]-P1[0]), 2*u*(P1[1]-P0[1]) + 2*t*(P2[1]-P1[1])]; }
+      out += '<path d="M0 0Q' + f1(P1[0]) + ' ' + f1(P1[1]) + ' ' + f1(P2[0]) + ' ' + f1(P2[1]) + '" stroke="' + base + '" stroke-width="2.6" fill="none" stroke-linecap="round"/>';
+      var d = '', k = 26;
+      for(var s = 1; s <= k; s++){
+        var t = 0.1 + 0.88 * s / k, p = B(t), tg = D(t), m = Math.sqrt(tg[0]*tg[0] + tg[1]*tg[1]) || 1, ux = tg[0] / m, uy = tg[1] / m, nx = -uy, ny = ux;
+        var ll = (len * 0.2) * Math.pow(Math.sin(Math.PI * Math.min(0.97, t * 0.95 + 0.02)), 0.75) + 3;
+        [-1, 1].forEach(function(sd){
+          var ex = p[0] + (nx * sd * 0.75 + ux * 0.55) * ll, ey = p[1] + (ny * sd * 0.75 + uy * 0.55) * ll + ll * 0.5;
+          d += 'M' + f1(p[0]) + ' ' + f1(p[1]) + 'Q' + f1((p[0] + ex) / 2 + nx * sd * 1.2) + ' ' + f1((p[1] + ey) / 2 - 1.5) + ' ' + f1(ex) + ' ' + f1(ey);
+        });
+      }
+      out += '<path d="' + d + '" stroke="' + base + '" stroke-width="1.5" fill="none" stroke-linecap="round"/>';
+    });
+    out += '<circle cx="-4" cy="7" r="5.2" fill="' + base + '"/><circle cx="5" cy="8" r="5.2" fill="' + base + '"/><circle cx="0" cy="12" r="5" fill="' + base + '"/><ellipse cx="0" cy="2" rx="9" ry="6" fill="' + base + '"/>';
+    out += '</g></g></g>';
+    return out;
+  }
+  var sv = '<svg viewBox="0 0 400 800" preserveAspectRatio="xMidYMax slice" width="100%" height="100%">'
+  + '<defs>'
+  + '<linearGradient id="bsSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#140A33"/><stop offset=".26" stop-color="#3D1A6E"/><stop offset=".46" stop-color="#8A2C86"/><stop offset=".58" stop-color="#E04A73"/><stop offset=".66" stop-color="#FF8A4C"/><stop offset=".74" stop-color="#FFC46B"/></linearGradient>'
+  + '<linearGradient id="bsDay" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5B3F96"/><stop offset=".4" stop-color="#D0769A"/><stop offset=".7" stop-color="#FFB27A"/><stop offset="1" stop-color="#FFE0A8"/></linearGradient>'
+  + '<linearGradient id="bsNight" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#04020E"/><stop offset=".55" stop-color="#150A33"/><stop offset="1" stop-color="#2A1048"/></linearGradient>'
+  + '<linearGradient id="bsSea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8E3A6E"/><stop offset=".12" stop-color="#4A1D58"/><stop offset=".5" stop-color="#22103A"/><stop offset="1" stop-color="#0F0620"/></linearGradient>'
+  + '<radialGradient id="bsGlow" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#FFB36B" stop-opacity=".8"/><stop offset=".5" stop-color="#FF6F7A" stop-opacity=".25"/><stop offset="1" stop-color="#FF4F8B" stop-opacity="0"/></radialGradient>'
+  + '<linearGradient id="bsRef" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#FFD27A" stop-opacity="0"/><stop offset=".5" stop-color="#FFE3A0" stop-opacity=".95"/><stop offset="1" stop-color="#FFD27A" stop-opacity="0"/></linearGradient>'
+  + '<linearGradient id="bsSand" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3A1730"/><stop offset="1" stop-color="#150716"/></linearGradient>'
+  + '<radialGradient id="bsVig" cx=".5" cy=".55" r=".75"><stop offset=".55" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#0A0316" stop-opacity=".55"/></radialGradient>'
+  + '</defs>'
+  + '<rect width="400" height="800" fill="url(#bsSky)"/>'
+  + '<rect ' + T + 'bs-day" width="400" height="610" fill="url(#bsDay)"/>'
+  + '<g class="bs-cloud"><ellipse cx="90" cy="400" rx="110" ry="7" fill="#FF8FA8" opacity=".28"/><ellipse cx="300" cy="360" rx="120" ry="6" fill="#FFB48A" opacity=".3"/><ellipse cx="220" cy="440" rx="150" ry="5" fill="#FFD7A0" opacity=".28"/></g>'
+  + '<g ' + T + 'bs-sun"><circle cx="200" cy="470" r="200" fill="url(#bsGlow)" ' + T + 'bs-glow"/><circle ' + T + 'bs-disc" cx="200" cy="470" r="60" fill="#FFE9A6"/></g>'
+  + '<rect x="0" y="600" width="400" height="200" fill="url(#bsSea)"/>'
+  + '<rect x="0" y="598" width="400" height="3" fill="#FFC46B" opacity=".6"/><g ' + T + 'bs-refl">';
+  [[190,608,12],[150,618,16],[130,630,20],[105,646,26],[85,666,32],[60,692,40],[40,724,48]].forEach(function(r, i){ sv += '<rect class="bs-sh" x="' + (200 - r[0]) + '" y="' + r[1] + '" width="' + (r[0] * 2) + '" height="' + (2.2 + i * 0.35) + '" rx="1.5" fill="url(#bsRef)" style="animation-delay:-' + (i * 0.7).toFixed(1) + 's"/>'; });
+  sv += '</g><path d="M0 748 C 80 730 150 760 240 744 S 360 740 400 748 L 400 800 L 0 800 Z" fill="url(#bsSand)"/>'
+  + '<path d="M0 750 C 80 732 150 762 240 746 S 360 742 400 750" fill="none" stroke="#FFB38A" stroke-opacity=".28" stroke-width="1.6"/>'
+  + '<rect ' + T + 'bs-night" width="400" height="800" fill="url(#bsNight)"/><g ' + T + 'bs-stars">';
+  [[40,50],[90,110],[150,40],[210,90],[270,30],[330,80],[370,140],[60,170],[130,150],[300,160],[20,120],[240,150],[180,200],[350,200],[110,230]].forEach(function(p, i){ sv += '<circle class="bs-tw" cx="' + p[0] + '" cy="' + p[1] + '" r="' + (i % 3 ? 0.9 : 1.4) + '" fill="#FFF3E0" style="animation-delay:-' + (i * 0.6).toFixed(1) + 's"/>'; });
+  sv += '</g>' + palm(352, 796, 1, -34, -318, "bs-sway", 7) + palm(34, 800, 0.8, 30, -250, "bs-sway2", 19)
+  + '<rect width="400" height="800" fill="url(#bsVig)"/></svg>';
+  sc.innerHTML = sv;
+}
+document.body.insertBefore(sc, document.body.firstChild);
+var MAP = { "Leaderboard": t === "xmas" ? "The Nice List" : "Sunset standings", "Out (not counted toward the team)": t === "xmas" ? "The Naughty List (not counted)" : "Gone for a swim (not counted)", "Recent": t === "xmas" ? "Santa's spy report" : "Latest waves", "Cheers": t === "xmas" ? "Jolly messages" : "Sweet nothings" };
+document.querySelectorAll(".label").forEach(function(l){ var k = l.textContent.trim(); if(MAP[k]) l.textContent = MAP[k]; });
+var cl = document.getElementById("cheerLabel"); if(cl) cl.textContent = MAP["Cheers"];
+})();
+</script>
 </body>
 </html>
