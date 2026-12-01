@@ -621,7 +621,7 @@ card.appendChild(el("p", "msg " + (P.done || P.diff >= 0 ? "ahead" : "behind"), 
 var sk = streak(me); if(sk >= 2) card.appendChild(el("div", "streak", sk + "-day streak. Keep it going!"));
 card.appendChild(el("div", "label", "Logging " + LABEL[ex]));
 var quick = el("div", "quick");
-(ex === "jumprope" ? [100, 250, 500, 1000] : [5, 10, 20, 25]).forEach(function(n){ quick.appendChild(btn("q", "+" + fmt(n), function(){ add(n); })); });
+(ex === "jumprope" ? [10, 25, 50, 100] : [5, 10, 20, 25]).forEach(function(n){ quick.appendChild(btn("q", "+" + fmt(n), function(){ add(n); })); });
 card.appendChild(quick);
 var cu = el("div", "custom"), st = el("div", "stepper");
 st.appendChild(btn("", "−", function(){ setReps(reps - stp(false)); }));
