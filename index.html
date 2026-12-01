@@ -1176,6 +1176,8 @@ html.beach .bs-refl{opacity:1;animation-name:bsrefl}
 @keyframes bsrefl{0%{opacity:.35}45%{opacity:1}100%{opacity:.1}}
 html.beach .bs-sway{animation:bssway 6.5s ease-in-out infinite alternate;transform-box:view-box}
 html.beach .bs-sway2{animation:bssway 8.5s ease-in-out infinite alternate-reverse}
+html.beach .bs-jeff{animation:bsjeff 1.3s ease-in-out infinite alternate}
+@keyframes bsjeff{0%{transform:translateY(0)}100%{transform:translateY(-1.8px)}}
 @keyframes bssway{0%{transform:rotate(-1.4deg)}100%{transform:rotate(1.6deg)}}
 </style><script>(function(){
 var t = window.__theme;
@@ -1251,6 +1253,19 @@ if(t === "xmas"){
   [[190,608,12],[150,618,16],[130,630,20],[105,646,26],[85,666,32],[60,692,40],[40,724,48]].forEach(function(r, i){ sv += '<rect class="bs-sh" x="' + (200 - r[0]) + '" y="' + r[1] + '" width="' + (r[0] * 2) + '" height="' + (2.2 + i * 0.35) + '" rx="1.5" fill="url(#bsRef)" style="animation-delay:-' + (i * 0.7).toFixed(1) + 's"/>'; });
   sv += '</g><path d="M0 748 C 80 730 150 760 240 744 S 360 740 400 748 L 400 800 L 0 800 Z" fill="url(#bsSand)"/>'
   + '<path d="M0 750 C 80 732 150 762 240 746 S 360 742 400 750" fill="none" stroke="#FFB38A" stroke-opacity=".28" stroke-width="1.6"/>'
+  + '<g transform="translate(212 724)"><ellipse cx="6" cy="1.5" rx="38" ry="5.5" fill="#5A2A44"/><ellipse cx="2" cy="1" rx="22" ry="3" fill="#12041E" opacity=".4"/>'
+  + '<rect x="14" y="-4" width="30" height="5" rx="1" fill="#FF9EB5" transform="skewX(-30)"/><rect x="24" y="-4" width="4" height="5" fill="#FFE08A" transform="skewX(-30)"/>'
+  + '<g class="bs-jeff">'
+  + '<rect x="-6.5" y="-24" width="5.4" height="24" rx="2.4" fill="#F0A878"/><rect x="1.1" y="-24" width="5.4" height="24" rx="2.4" fill="#E39A6C"/>'
+  + '<ellipse cx="-5" cy="-0.5" rx="4.6" ry="1.8" fill="#E39A6C"/><ellipse cx="5.4" cy="-0.5" rx="4.6" ry="1.8" fill="#D88C5E"/>'
+  + '<path d="M-9.5 -47 Q-13.5 -37 -10 -28 L10 -28 Q13.5 -37 9.5 -47 Z" fill="#F0A878"/><path d="M4 -46 Q9 -38 7 -29 L10 -28 Q13.5 -37 9.5 -47 Z" fill="#D88C5E" opacity=".7"/>'
+  + '<path d="M-9 -29.5 L9 -29.5 L7.6 -21 Q0 -15.5 -7.6 -21 Z" fill="#FF2E6E"/><path d="M-9 -29.5 L9 -29.5 L8.6 -26.5 L-8.6 -26.5 Z" fill="#FFD84A"/>'
+  + '<path d="M-9 -45 L-17 -41 L-15.5 -53" stroke="#F0A878" stroke-width="4.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/><circle cx="-15.6" cy="-54" r="2.6" fill="#F0A878"/>'
+  + '<path d="M9 -45 L17 -41 L15.5 -53" stroke="#E39A6C" stroke-width="4.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/><circle cx="15.6" cy="-54" r="2.6" fill="#E39A6C"/>'
+  + '<circle cx="0" cy="-55" r="7.4" fill="#F0A878"/><path d="M-7 -57 Q-6 -64.5 0 -63.5 Q6 -64.5 7 -57 Q3 -60.5 0 -60 Q-3 -60.5 -7 -57 Z" fill="#3A1A10"/>'
+  + '<rect x="-6.2" y="-57.4" width="5.4" height="3.4" rx="1.2" fill="#14061C"/><rect x="0.8" y="-57.4" width="5.4" height="3.4" rx="1.2" fill="#14061C"/><rect x="-1" y="-56.6" width="2" height="1" fill="#14061C"/>'
+  + '<path d="M-3 -50.6 Q0 -48 3 -50.6" stroke="#8A3A28" stroke-width="1.1" fill="none" stroke-linecap="round"/>'
+  + '</g><text x="0" y="-72" text-anchor="middle" font-family="Playfair Display,Georgia,serif" font-style="italic" font-size="10" fill="#FFF0E2" stroke="#2A0B2E" stroke-width=".6" paint-order="stroke">Jeff</text></g>'
   + '<rect ' + T + 'bs-night" width="400" height="800" fill="url(#bsNight)"/><g ' + T + 'bs-stars">';
   [[40,50],[90,110],[150,40],[210,90],[270,30],[330,80],[370,140],[60,170],[130,150],[300,160],[20,120],[240,150],[180,200],[350,200],[110,230]].forEach(function(p, i){ sv += '<circle class="bs-tw" cx="' + p[0] + '" cy="' + p[1] + '" r="' + (i % 3 ? 0.9 : 1.4) + '" fill="#FFF3E0" style="animation-delay:-' + (i * 0.6).toFixed(1) + 's"/>'; });
   sv += '</g>' + palm(352, 796, 1, -34, -318, "bs-sway", 7) + palm(34, 800, 0.8, 30, -250, "bs-sway2", 19)
